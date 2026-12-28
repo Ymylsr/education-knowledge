@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="system">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>教育知识库 · 问答</title>
+<script>
+try{document.documentElement.dataset.theme=localStorage.getItem('edu_theme')||'system'}catch(e){document.documentElement.dataset.theme='system'}
+</script>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#ffffff;--sidebar:#f7f7f8;--panel:#f4f4f5;--panel-strong:#ececee;
+  --text:#202123;--muted:#6b6f76;--line:#e5e5e7;--line-strong:#d7d7dc;
+  --accent:#10a37f;--accent-hover:#0d8c6d;--user:#e8f1fc;--user-text:#17324d;
+  --danger:#c43d4b;--shadow:0 12px 34px rgba(0,0,0,.10);--code:#f4f4f5;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#212121;--sidebar:#171717;--panel:#2f2f2f;--panel-strong:#383838;
+  --text:#ececec;--muted:#b4b4b4;--line:#343434;--line-strong:#4b4b4b;
+  --accent:#10a37f;--accent-hover:#19b78f;--user:#2b4157;--user-text:#edf5ff;
+  --danger:#ff8b95;--shadow:0 14px 38px rgba(0,0,0,.32);--code:#2b2b2b;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#212121;--sidebar:#171717;--panel:#2f2f2f;--panel-strong:#383838;
+    --text:#ececec;--muted:#b4b4b4;--line:#343434;--line-strong:#4b4b4b;
+    --accent:#10a37f;--accent-hover:#19b78f;--user:#2b4157;--user-text:#edf5ff;
+    --danger:#ff8b95;--shadow:0 14px 38px rgba(0,0,0,.32);--code:#2b2b2b;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+button,textarea,select{font:inherit}
+button,a,select{ -webkit-tap-highlight-color:transparent }
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a{color:inherit;text-decoration:none}
+.app{height:100dvh;display:flex;background:var(--bg)}
+.sidebar{width:264px;flex:0 0 264px;display:flex;flex-direction:column;padding:12px;background:var(--sidebar);border-right:1px solid var(--line);z-index:30}
+.brand{display:flex;align-items:center;gap:11px;padding:7px 6px 16px}
+.brand-mark,.assistant-avatar,.welcome-mark{display:grid;place-items:center;background:var(--accent);color:#fff;font-weight:750}
+.brand-mark{width:34px;height:34px;border-radius:10px;font-size:17px;box-shadow:0 5px 14px rgba(16,163,127,.22)}
+.brand-text{min-width:0;flex:1}.brand-name{display:block;font-size:15px;font-weight:650;letter-spacing:.01em}.brand-sub{display:block;color:var(--muted);font-size:11px;margin-top:1px}
+.icon-button{width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:9px;background:transparent;color:var(--muted)}
+.icon-button:hover{background:var(--panel-strong);color:var(--text)}
+.sidebar-close{display:none}
+.new-chat{display:flex;align-items:center;gap:10px;width:100%;padding:11px 13px;border:1px solid var(--line-strong);border-radius:11px;background:var(--bg);color:var(--text);font-weight:550;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.new-chat:hover{background:var(--panel);border-color:var(--accent)}
+.new-chat svg{width:17px;height:17px}
+.side-label{margin:22px 10px 7px;color:var(--muted);font-size:12px;font-weight:600}
+.quick-nav{display:grid;gap:3px}
+.nav-item{display:flex;align-items:center;gap:11px;width:100%;padding:9px 10px;border:0;border-radius:9px;background:transparent;color:var(--text);text-align:left}
+.nav-item:hover{background:var(--panel-strong)}
+.nav-item svg{width:17px;height:17px;color:var(--muted);flex:none}
+.nav-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sidebar-spacer{flex:1;min-height:20px}
+.current-chat{padding:10px 11px;border-radius:9px;background:var(--panel-strong);font-size:13px;display:flex;align-items:center;gap:9px}
+.current-chat svg{width:16px;height:16px;color:var(--muted);flex:none}
+#currentChatName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sidebar-footer{border-top:1px solid var(--line);margin-top:12px;padding-top:10px;display:grid;gap:4px}
+.theme-row{display:flex;align-items:center;gap:10px;padding:7px 10px;color:var(--muted)}
+.theme-row svg{width:17px;height:17px}
+.theme-row select{min-width:0;flex:1;border:0;background:transparent;color:var(--text);padding:3px 0;cursor:pointer}
+.main{min-width:0;flex:1;height:100%;display:flex;flex-direction:column;position:relative;background:var(--bg)}
+.topbar{height:62px;flex:none;display:flex;align-items:center;gap:11px;padding:0 22px;border-bottom:1px solid transparent;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(14px);z-index:10}
+.menu-button{display:none}
+.topbar-copy{min-width:0;flex:1}.topbar-title{margin:0;font-size:15px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topbar-subtitle{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.status-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block}
+.top-new{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:9px;padding:6px 12px}
+.top-new:hover{background:var(--panel)}
+.messages{flex:1;min-height:0;overflow-y:auto;scroll-behavior:smooth}
+.message-list{width:min(100%,820px);margin:0 auto;padding:30px 26px 36px}
+.message{display:flex;margin:0 0 26px;animation:message-in .18s ease-out}
+@keyframes message-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.user{justify-content:flex-end;padding-left:64px}
+.user-bubble{max-width:78%;padding:10px 16px;border-radius:18px 18px 5px 18px;background:var(--user);color:var(--user-text);white-space:pre-wrap;overflow-wrap:anywhere}
+.assistant{gap:12px;align-items:flex-start}
+.assistant-avatar{width:29px;height:29px;flex:0 0 29px;border-radius:50%;font-size:13px;margin-top:1px}
+.assistant-main{min-width:0;flex:1}
+.assistant-name{font-size:12px;font-weight:650;color:var(--muted);margin:1px 0 5px}
+.markdown{font-size:15px;line-height:1.78;overflow-wrap:anywhere}
+.markdown p{margin:0 0 12px}.markdown p:last-child{margin-bottom:0}
+.markdown h1,.markdown h2,.markdown h3{margin:20px 0 9px;line-height:1.4}.markdown h1{font-size:22px}.markdown h2{font-size:19px}.markdown h3{font-size:16px}
+.markdown h1:first-child,.markdown h2:first-child,.markdown h3:first-child{margin-top:0}
+.markdown ul,.markdown ol{margin:8px 0 14px;padding-left:24px}.markdown li{margin:4px 0}
+.markdown code{font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--code);border-radius:5px;padding:2px 5px}
+.markdown pre{margin:12px 0;padding:15px;overflow:auto;border-radius:11px;background:var(--code);border:1px solid var(--line)}
+.markdown pre code{padding:0;background:transparent;white-space:pre}
+.markdown strong{font-weight:700}.markdown blockquote{margin:12px 0;padding-left:13px;border-left:3px solid var(--accent);color:var(--muted)}
+.citations{margin-top:14px;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--bg)}
+.citations summary{padding:9px 12px;cursor:pointer;color:var(--muted);font-size:13px;user-select:none}
+.citations summary:hover{background:var(--panel)}
+.citation-list{border-top:1px solid var(--line);padding:6px 12px 10px}
+.citation{display:flex;gap:9px;padding:8px 0;border-bottom:1px solid var(--line);font-size:12px}
+.citation:last-child{border-bottom:0}.citation-ref{color:var(--accent);font-weight:700;flex:none}.citation-name{display:block;color:var(--text);font-weight:550}.citation-meta{display:block;color:var(--muted);margin-top:2px}a.citation:hover .citation-name{color:var(--accent);text-decoration:underline}
+.error-box{padding:12px 14px;border-radius:10px;background:color-mix(in srgb,var(--danger) 9%,var(--bg));color:var(--danger);white-space:pre-wrap}
+.thinking{display:flex;align-items:center;gap:9px;color:var(--muted);padding:5px 0}
+.thinking-dots{display:flex;gap:4px}.thinking-dots i{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:blink 1.2s infinite}.thinking-dots i:nth-child(2){animation-delay:.16s}.thinking-dots i:nth-child(3){animation-delay:.32s}
+@keyframes blink{0%,70%,100%{opacity:.25;transform:translateY(0)}35%{opacity:1;transform:translateY(-3px)}}
+.welcome{width:min(100%,790px);min-height:100%;margin:0 auto;padding:clamp(46px,9vh,100px) 26px 34px;display:flex;flex-direction:column;justify-content:center}
+.welcome-mark{width:48px;height:48px;border-radius:14px;font-size:22px;margin-bottom:20px;box-shadow:0 8px 24px rgba(16,163,127,.2)}
+.welcome h2{font-size:clamp(27px,4vw,36px);font-weight:650;letter-spacing:-.035em;margin:0 0 8px}
+.welcome>p{margin:0 0 30px;color:var(--muted);font-size:16px}
+.prompt-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.prompt-card{border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--text);padding:15px 16px;text-align:left;transition:border-color .15s,background .15s,transform .15s}
+.prompt-card:hover{border-color:var(--accent);background:var(--panel);transform:translateY(-1px)}
+.prompt-card strong{display:block;font-size:14px;margin-bottom:4px}.prompt-card span{display:block;color:var(--muted);font-size:12px;line-height:1.5}
+.composer-area{flex:none;padding:10px 24px 15px;background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 0%,transparent),var(--bg) 18px)}
+.composer{width:min(100%,768px);margin:0 auto;border:1px solid var(--line-strong);border-radius:22px;background:var(--bg);box-shadow:var(--shadow);padding:12px 12px 9px;transition:border-color .15s}
+.composer:focus-within{border-color:color-mix(in srgb,var(--accent) 65%,var(--line-strong))}
+#query{display:block;width:100%;min-height:31px;max-height:180px;resize:none;overflow-y:auto;border:0;outline:0;background:transparent;color:var(--text);padding:2px 5px 8px;line-height:1.6}
+#query::placeholder{color:var(--muted)}
+#query:focus-visible{outline:0}
+.composer-bottom{display:flex;align-items:flex-end;gap:8px}
+.composer-options{display:flex;align-items:center;gap:6px;flex:1;min-width:0;flex-wrap:wrap}
+.compact-select{max-width:145px;border:0;border-radius:8px;background:transparent;color:var(--muted);padding:5px 6px;font-size:12px;cursor:pointer}
+.compact-select:hover{background:var(--panel);color:var(--text)}
+.web-toggle{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;padding:5px 6px;cursor:pointer;user-select:none}
+.web-toggle input{appearance:none;width:27px;height:16px;margin:0;border-radius:20px;background:var(--line-strong);position:relative;cursor:pointer;transition:background .2s}
+.web-toggle input::after{content:"";position:absolute;width:12px;height:12px;border-radius:50%;background:#fff;left:2px;top:2px;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.web-toggle input:checked{background:var(--accent)}.web-toggle input:checked::after{transform:translateX(11px)}
+.send-button{width:34px;height:34px;flex:0 0 34px;border:0;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff}
+.send-button:hover:not(:disabled){background:var(--accent-hover)}.send-button:disabled{cursor:default;opacity:.35}
+.send-button svg{width:17px;height:17px}.send-button.busy svg{animation:pulse 1s infinite alternate}@keyframes pulse{to{opacity:.35}}
+.composer-note{text-align:center;color:var(--muted);font-size:11px;margin:8px auto 0;max-width:760px}
+.overlay{display:none}
+.toast{position:fixed;left:50%;bottom:126px;transform:translateX(-50%);z-index:100;background:var(--text);color:var(--bg);border-radius:10px;padding:10px 15px;box-shadow:var(--shadow);font-size:13px;max-width:min(90vw,560px)}
+@media(max-width:860px){
+  .sidebar{position:fixed;inset:0 auto 0 0;transform:translateX(-102%);transition:transform .22s ease;box-shadow:var(--shadow)}
+  .sidebar.open{transform:translateX(0)}.sidebar-close{display:grid}.overlay.show{display:block;position:fixed;inset:0;background:rgba(0,0,0,.38);z-index:20}
+  .menu-button{display:grid}.topbar{padding:0 12px}.top-new{display:none}
+  .message-list{padding:22px 16px 28px}.assistant{gap:9px}.user{padding-left:34px}.user-bubble{max-width:88%}
+  .composer-area{padding:8px 12px 12px}.welcome{padding:38px 18px 26px}
+}
+@media(max-width:520px){
+  .prompt-grid{grid-template-columns:1fr}.welcome{justify-content:flex-start;padding-top:34px}.welcome-mark{margin-bottom:15px}.welcome>p{margin-bottom:22px}
+  .compact-select{max-width:132px}.composer-note{font-size:10px}.topbar-subtitle{display:none}.message{margin-bottom:22px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="会话与快捷查询">
+    <div class="brand">
+      <span class="brand-mark">知</span>
+      <div class="brand-text"><span class="brand-name">教育知识库</span><span class="brand-sub">学习资料问答助手</span></div>
+      <button class="icon-button sidebar-close" id="closeSidebar" aria-label="关闭侧栏">✕</button>
+    </div>
+    <button class="new-chat" id="new" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>新会话
+    </button>
+    <div class="side-label">快捷查询</div>
+    <nav class="quick-nav">
+      <button class="nav-item prompt-action" data-query="有哪些 Python 课程？" data-type="course_intro" data-mode="detail">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v17H6.5A2.5 2.5 0 0 0 4 22V5.5ZM20 5.5A2.5 2.5 0 0 0 17.5 3H13v17h4.5A2.5 2.5 0 0 1 20 22V5.5Z"/></svg><span>课程查询</span>
+      </button>
+      <button class="nav-item prompt-action" data-query="函数相关单选题" data-type="question" data-mode="practice">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 11l2 2 4-5M6 3h12v18H6z"/></svg><span>题目练习</span>
+      </button>
+      <button class="nav-item prompt-action" data-query="掌柜智库项目的查询流程是什么？" data-type="project_doc" data-mode="detail">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 4h6l2 2h8v14H4z"/></svg><span>项目文档</span>
+      </button>
+    </nav>
+    <div class="sidebar-spacer"></div>
+    <div class="side-label">当前会话</div>
+    <div class="current-chat">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3v-6a3 3 0 0 1-1-2V6a3 3 0 0 1 3-3h11a3 3 0 0 1 3 3z"/></svg><span id="currentChatName">新对话</span>
+    </div>
+    <div class="sidebar-footer">
+      <a class="nav-item" href="http://127.0.0.1:8000/import.html" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 16V4m0 0L7 9m5-5 5 5M5 15v5h14v-5"/></svg><span>资料导入</span>
+      </a>
+      <label class="theme-row">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
+        <select id="theme" aria-label="界面主题"><option value="system">跟随系统</option><option value="light">浅色模式</option><option value="dark">深色模式</option></select>
+      </label>
+    </div>
+  </aside>
+  <div class="overlay" id="overlay"></div>
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-button menu-button" id="openSidebar" aria-label="打开侧栏">☰</button>
+      <div class="topbar-copy"><h1 class="topbar-title" id="chatTitle">教育知识库</h1><div class="topbar-subtitle"><span class="status-dot"></span>多路检索 · 来源可追溯</div></div>
+      <button class="top-new" id="topNew" type="button">新会话</button>
+    </header>
+    <section class="messages" id="scrollArea" aria-live="polite">
+     <div class="message-list" id="messages">
+      <div class="welcome" id="welcome">
+        <span class="welcome-mark">知</span>
+        <h2>今天想学什么？</h2>
+        <p>查询课程、项目资料，或开始一组题目练习。</p>
+        <div class="prompt-grid">
+          <button class="prompt-card prompt-action" data-query="有哪些 Python 课程？" data-type="course_intro" data-mode="detail"><strong>查找适合我的课程</strong><span>例如：有哪些 Python 课程？</span></button>
+          <button class="prompt-card prompt-action" data-query="什么是 RAG？" data-type="" data-mode="detail"><strong>理解一个技术概念</strong><span>例如：什么是 RAG？</span></button>
+          <button class="prompt-card prompt-action" data-query="掌柜智库项目的查询流程是什么？" data-type="project_doc" data-mode="detail"><strong>定位项目实现步骤</strong><span>例如：掌柜智库项目怎样完成查询？</span></button>
+          <button class="prompt-card prompt-action" data-query="函数相关单选题" data-type="question" data-mode="practice"><strong>开始题目练习</strong><span>默认隐藏答案，作答后输入“查看答案”</span></button>
+        </div>
+      </div>
+     </div>
+    </section>
+    <footer class="composer-area">
+      <form id="form">
+        <div class="composer">
+          <textarea id="query" rows="1" placeholder="给教育知识库发送消息" aria-label="输入问题" required></textarea>
+          <div class="composer-bottom">
+            <div class="composer-options">
+              <select class="compact-select" id="mode" aria-label="题目模式"><option value="detail">题目详情</option><option value="practice">题目练习</option></select>
+              <select class="compact-select" id="type" aria-label="知识类型"><option value="">全部知识类型</option><option value="course_intro">课程介绍</option><option value="course_doc">课程文档</option><option value="project_doc">项目文档</option><option value="question">题目</option></select>
+              <label class="web-toggle"><input id="web" type="checkbox" checked>联网补充</label>
+            </div>
+            <button class="send-button" id="send" type="submit" aria-label="发送" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg>
+            </button>
+          </div>
+        </div>
+      </form>
+      <p class="composer-note">Enter 发送，Shift + Enter 换行。答案可能不准确，请结合来源核对。</p>
+    </footer>
+  </main>
+</div>
+<script>
+const scrollArea=document.querySelector('#scrollArea');
+const messages=document.querySelector('#messages');
+const welcome=document.querySelector('#welcome');
+const form=document.querySelector('#form');
+const input=document.querySelector('#query');
+const send=document.querySelector('#send');
+const mode=document.querySelector('#mode');
+const type=document.querySelector('#type');
+const web=document.querySelector('#web');
+const sidebar=document.querySelector('#sidebar');
+const overlay=document.querySelector('#overlay');
+const theme=document.querySelector('#theme');
+let session=localStorage.getItem('edu_session')||'';
+let busy=false;
+let hasMessages=false;
+
+function scrollToBottom(){scrollArea.scrollTop=scrollArea.scrollHeight}
+function escapeHtml(value){return String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;')}
+function inlineMarkdown(value){return escapeHtml(value).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>')}
+function renderMarkdown(text){
+  const chunks=String(text||'').split('```');
+  let html='';
+  chunks.forEach((chunk,index)=>{
+    if(index%2===1){html+='<pre><code>'+escapeHtml(chunk.replace(/^[a-zA-Z0-9_+-]*\n/,''))+'</code></pre>';return}
+    const lines=chunk.split('\n');
+    let paragraph=[],list='',listItems=[];
+    const flushParagraph=()=>{if(paragraph.length){html+='<p>'+paragraph.map(inlineMarkdown).join('<br>')+'</p>';paragraph=[]}};
+    const flushList=()=>{if(list){html+='<'+list+'>'+listItems.map(item=>'<li>'+inlineMarkdown(item)+'</li>').join('')+'</'+list+'>';list='';listItems=[]}};
+    lines.forEach(line=>{
+      const heading=line.match(/^(#{1,3})\s+(.+)$/);
+      const unordered=line.match(/^\s*[-*]\s+(.+)$/);
+      const ordered=line.match(/^\s*\d+[.、]\s+(.+)$/);
+      const quote=line.match(/^\s*&gt;\s?(.*)$/);
+      if(heading){flushParagraph();flushList();const level=heading[1].length;html+='<h'+level+'>'+inlineMarkdown(heading[2])+'</h'+level+'>';return}
+      if(unordered||ordered){flushParagraph();const target=unordered?'ul':'ol';if(list&&list!==target)flushList();list=target;listItems.push((unordered||ordered)[1]);return}
+      if(quote){flushParagraph();flushList();html+='<blockquote>'+inlineMarkdown(quote[1])+'</blockquote>';return}
+      if(!line.trim()){flushParagraph();flushList();return}
+      if(list)flushList();paragraph.push(line);
+    });
+    flushParagraph();flushList();
+  });
+  return html;
+}
+function ensureConversation(){
+  if(!hasMessages){welcome.remove();hasMessages=true}
+}
+function addUser(text){
+  ensureConversation();
+  const row=document.createElement('article');row.className='message user';
+  const bubble=document.createElement('div');bubble.className='user-bubble';bubble.textContent=text;
+  row.appendChild(bubble);messages.appendChild(row);scrollToBottom();
+}
+function addAssistant(){
+  ensureConversation();
+  const row=document.createElement('article');row.className='message assistant';
+  row.innerHTML='<span class="assistant-avatar">知</span><div class="assistant-main"><div class="assistant-name">教育助手</div><div class="markdown"><div class="thinking"><span class="thinking-dots"><i></i><i></i><i></i></span><span>正在检索资料…</span></div></div><div class="message-extra"></div></div>';
+  messages.appendChild(row);scrollToBottom();
+  return{row,content:row.querySelector('.markdown'),extra:row.querySelector('.message-extra')};
+}
+function setAssistantText(assistant,text){assistant.content.innerHTML=renderMarkdown(text);scrollToBottom()}
+function setAssistantError(assistant,text){assistant.content.innerHTML='';const box=document.createElement('div');box.className='error-box';box.textContent=text;assistant.content.appendChild(box);scrollToBottom()}
+function addCitations(container,citations){
+  container.replaceChildren();if(!citations?.length)return;
+  const details=document.createElement('details');details.className='citations';
+  const summary=document.createElement('summary');summary.textContent=`查看 ${citations.length} 条来源`;details.appendChild(summary);
+  const list=document.createElement('div');list.className='citation-list';
+  citations.forEach(citation=>{
+    const name=citation.course_name||citation.project_name||citation.bank_name||citation.source_file||citation.chapter_name||'网络资料';
+    const meta=[citation.question_code,citation.chapter_name,citation.course_series].filter(Boolean).join(' · ');
+    const item=document.createElement(citation.url&&/^https?:\/\//i.test(citation.url)?'a':'div');
+    item.className='citation';if(item.tagName==='A'){item.href=citation.url;item.target='_blank';item.rel='noopener noreferrer'}
+    const ref=document.createElement('span');ref.className='citation-ref';ref.textContent=`[${citation.ref||'-'}]`;
+    const body=document.createElement('span');const title=document.createElement('span');title.className='citation-name';title.textContent=name;body.appendChild(title);
+    if(meta){const sub=document.createElement('span');sub.className='citation-meta';sub.textContent=meta;body.appendChild(sub)}
+    item.append(ref,body);list.appendChild(item);
+  });
+  details.appendChild(list);container.appendChild(details);scrollToBottom();
+}
+function setBusy(value){busy=value;send.classList.toggle('busy',value);send.disabled=value||!input.value.trim()}
+function resizeInput(){input.style.height='auto';input.style.height=Math.min(input.scrollHeight,180)+'px'}
+function updateConversationTitle(query){
+  if(document.querySelector('#currentChatName').textContent!=='新对话')return;
+  const title=query.length>22?query.slice(0,22)+'…':query;
+  document.querySelector('#currentChatName').textContent=title;document.querySelector('#chatTitle').textContent=title;
+}
+function toast(message){
+  document.querySelector('.toast')?.remove();const node=document.createElement('div');node.className='toast';node.textContent=message;document.body.appendChild(node);setTimeout(()=>node.remove(),3500);
+}
+async function submitQuery(query){
+  if(busy||!query)return;
+  setBusy(true);updateConversationTitle(query);addUser(query);const assistant=addAssistant();
+  const payload={query,session_id:session||null,is_stream:true,question_mode:mode.value,content_type:type.value||null,use_web:web.checked};
+  try{
+    const response=await fetch('/query/stream',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    if(!response.ok){let detail='查询失败';try{detail=(await response.json()).detail||detail}catch(e){}throw Error(detail)}
+    if(!response.body)throw Error('浏览器未收到流式响应');
+    const reader=response.body.getReader(),decoder=new TextDecoder();let buffer='',full='';
+    while(true){
+      const{done,value}=await reader.read();if(done)break;
+      buffer+=decoder.decode(value,{stream:true});const blocks=buffer.split('\n\n');buffer=blocks.pop();
+      for(const block of blocks){
+        const lines=block.split('\n');const event=(lines.find(line=>line.startsWith('event:'))||'').slice(6).trim();
+        const raw=lines.filter(line=>line.startsWith('data:')).map(line=>line.slice(5).trim()).join('\n');if(!raw)continue;
+        let data;try{data=JSON.parse(raw)}catch(e){continue}
+        if(event==='answer'){full+=data.text||'';setAssistantText(assistant,full)}
+        else if(event==='final'){
+          session=data.session_id||session;localStorage.setItem('edu_session',session);full=data.answer||full;
+          setAssistantText(assistant,full);addCitations(assistant.extra,data.citations||[]);
+        }else if(event==='error'){setAssistantError(assistant,'查询失败：'+(data.message||'未知错误'))}
+      }
+    }
+  }catch(error){setAssistantError(assistant,'查询失败：'+error.message)}
+  finally{setBusy(false);input.focus();scrollToBottom()}
+}
+form.addEventListener('submit',event=>{
+  event.preventDefault();const query=input.value.trim();if(!query||busy)return;
+  input.value='';resizeInput();submitQuery(query);
+});
+input.addEventListener('input',()=>{resizeInput();send.disabled=busy||!input.value.trim()});
+input.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();form.requestSubmit()}});
+document.querySelectorAll('.prompt-action').forEach(button=>button.addEventListener('click',()=>{
+  if(busy)return;mode.value=button.dataset.mode||'detail';type.value=button.dataset.type||'';
+  closeSidebar();const query=button.dataset.query||'';input.value=query;resizeInput();form.requestSubmit();
+}));
+async function startNewChat(){
+  if(busy)return;
+  if(session&&!window.confirm('开始新会话会清空当前聊天记录，是否继续？'))return;
+  try{
+    if(session){const response=await fetch(`/sessions/${session}/history`,{method:'DELETE'});if(!response.ok)throw Error('历史记录清空失败')}
+    session='';localStorage.removeItem('edu_session');hasMessages=false;messages.replaceChildren(welcome);
+    document.querySelector('#currentChatName').textContent='新对话';document.querySelector('#chatTitle').textContent='教育知识库';
+    closeSidebar();input.focus();
+  }catch(error){toast(error.message)}
+}
+function openSidebar(){sidebar.classList.add('open');overlay.classList.add('show')}
+function closeSidebar(){sidebar.classList.remove('open');overlay.classList.remove('show')}
+document.querySelector('#new').addEventListener('click',startNewChat);
+document.querySelector('#topNew').addEventListener('click',startNewChat);
+document.querySelector('#openSidebar').addEventListener('click',openSidebar);
+document.querySelector('#closeSidebar').addEventListener('click',closeSidebar);
+overlay.addEventListener('click',closeSidebar);
+theme.value=document.documentElement.dataset.theme||'system';
+theme.addEventListener('change',()=>{document.documentElement.dataset.theme=theme.value;localStorage.setItem('edu_theme',theme.value)});
+resizeInput();input.focus();
+</script>
+</body>
+</html>

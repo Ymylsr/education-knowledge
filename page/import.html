@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>教育知识库 · 资料导入</title>
+<style>
+:root{color-scheme:dark;--bg:#08111f;--panel:#101d30;--line:#263b57;--blue:#61a8ff;--text:#eaf2ff;--muted:#9fb2cc}*{box-sizing:border-box}body{margin:0;font:15px/1.7 system-ui,"Microsoft YaHei",sans-serif;background:radial-gradient(circle at 15% 0,#17365c,var(--bg) 45%);color:var(--text);min-height:100vh}main{max-width:850px;margin:60px auto;padding:24px}.panel{background:#101d30e8;border:1px solid var(--line);border-radius:22px;padding:32px;box-shadow:0 25px 70px #0006}h1{margin:0 0 8px;font-size:30px}.muted{color:var(--muted)}label{display:block;margin:22px 0 7px;font-weight:600}input,select,button{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0a1525;color:var(--text);font:inherit}button{margin-top:24px;background:linear-gradient(110deg,#2479dd,#6857dc);border:0;font-weight:700;cursor:pointer}button:disabled{opacity:.5}.drop{border:1px dashed #52739e;padding:26px;text-align:center;border-radius:14px}.result{margin-top:24px;padding:18px;background:#091525;border-radius:12px;white-space:pre-wrap}.event{padding:8px 0;border-bottom:1px solid var(--line)}a{color:var(--blue)}
+</style>
+</head><body><main><section class="panel">
+<h1>教育知识库</h1><div class="muted">课程 · 项目文档 · 课程文档 · 题库</div>
+<form id="form"><label>知识类型</label><select id="type"><option value="">自动识别</option><option value="course_intro">课程介绍</option><option value="course_doc">课程文档</option><option value="project_doc">项目文档</option><option value="question">题目资料</option></select>
+<label>资料文件（仅 PDF / MD）</label><div class="drop"><input id="file" type="file" accept=".pdf,.md" required></div>
+<button id="submit">开始导入</button></form>
+<div id="result" class="result" hidden></div><div id="events"></div>
+<p class="muted">DOCX、TXT 等格式会明确返回“文件类型不匹配”，不会自动转换。</p>
+</section></main>
+<script>
+const form=document.querySelector('#form'),result=document.querySelector('#result'),events=document.querySelector('#events'),button=document.querySelector('#submit');let timer;
+form.onsubmit=async e=>{e.preventDefault();clearInterval(timer);button.disabled=true;result.hidden=false;result.textContent='正在上传…';events.innerHTML='';const data=new FormData();data.append('file',document.querySelector('#file').files[0]);data.append('content_type',document.querySelector('#type').value);try{const response=await fetch('/import',{method:'POST',body:data});const body=await response.json();if(!response.ok)throw Error(body.detail||'上传失败');result.textContent=`任务：${body.task_id}\n状态：等待处理`;poll(body.task_id)}catch(error){result.textContent=error.message;button.disabled=false}};
+function poll(id){timer=setInterval(async()=>{try{const response=await fetch(`/import/status/${id}`);const task=await response.json();if(!response.ok)throw Error(task.detail||'查询失败');result.textContent=`任务：${id}\n类型：${task.content_type||'识别中'}\n状态：${task.status}\n切片：${task.chunk_count||0}\n警告：${(task.warnings||[]).join('\n')||'无'}\n错误：${(task.errors||[]).join('\n')||'无'}`;events.innerHTML=(task.events||[]).map(event=>`<div class="event"><b>${event.node}</b> · ${event.status}<br><span class="muted">${escapeHtml(event.detail||'')}</span></div>`).join('');if(!['pending','processing'].includes(task.status)){clearInterval(timer);button.disabled=false}}catch(error){clearInterval(timer);result.textContent=error.message;button.disabled=false}},1500)}
+function escapeHtml(value){const div=document.createElement('div');div.textContent=value;return div.innerHTML}
+</script></body></html>
